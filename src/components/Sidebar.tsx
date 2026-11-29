@@ -31,6 +31,7 @@ const ANALISIS = [
   { name: 'Noticias', href: '/news', icon: '📰' },
 ]
 const HERRAMIENTAS = [
+  { name: 'Curso', href: '/curso', icon: '🎓' },
   { name: 'Educación', href: '/education', icon: '📚' },
   { name: 'Trading Journal', href: '/journal', icon: '📔' },
   { name: 'Configuración', href: '/config', icon: '⚙️' },
