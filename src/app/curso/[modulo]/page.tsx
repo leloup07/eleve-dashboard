@@ -12,6 +12,7 @@ import { LabRejilla } from '@/components/curso/LabRejilla'
 import { LabCartera } from '@/components/curso/LabCartera'
 import { LabChecklist } from '@/components/curso/LabChecklist'
 import { Test } from '@/components/curso/Test'
+import { Lector } from '@/components/curso/Lector'
 
 type Pestana = { tipo: 'leccion'; i: number } | { tipo: 'lab'; i: number } | { tipo: 'test' }
 
@@ -43,10 +44,10 @@ export default function ModuloPage() {
     ...m.lecciones.map((l, i) => ({ p: { tipo: 'leccion', i } as Pestana, e: l.titulo, hecho: !!progreso.lecciones[`${m.id}:${l.id}`] })),
     ...m.labs.map((l, i) => ({
       p: { tipo: 'lab', i } as Pestana,
-      e: l.titulo.replace(/^Laboratorio \S+ · /, '🧪 '),
+      e: '🧪 ' + l.titulo.replace(/^Laboratorio \S+ · /, ''),
       hecho: l.retos.every((r) => progreso.retos[`${l.id}:${r.id}`]),
     })),
-    { p: { tipo: 'test' }, e: '✍️ Test', hecho: progreso.tests[m.id] === m.test.length },
+    { p: { tipo: 'test' }, e: '✍️ Test del módulo', hecho: progreso.tests[m.id] === m.test.length },
   ]
   const activa = (p: Pestana) => p.tipo === tab.tipo && ('i' in p ? 'i' in tab && p.i === tab.i : true)
   const posActual = pestanas.findIndex((x) => activa(x.p))
@@ -64,22 +65,38 @@ export default function ModuloPage() {
           <p className="text-gray-400 mt-1">{m.resumen}</p>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
-          {pestanas.map((x, k) => (
-            <button
-              key={k}
-              onClick={() => setTab(x.p)}
-              className={`shrink-0 px-3 py-1.5 rounded-md text-sm border ${activa(x.p) ? 'bg-blue-600 border-blue-500 text-white' : 'bg-gray-900 border-gray-800 text-gray-300 hover:bg-gray-800'}`}
-            >
-              {x.hecho && <span className="text-green-400 mr-1">✓</span>}
-              {x.e}
-            </button>
-          ))}
+        <div className="space-y-2">
+          {(['leccion', 'lab', 'test'] as const).map((grupo) => {
+            const items = pestanas.filter((x) => x.p.tipo === grupo)
+            const etiqueta = grupo === 'leccion' ? 'Lecciones' : grupo === 'lab' ? 'Ejercicios' : 'Test'
+            return (
+              <div key={grupo} className="flex flex-wrap items-center gap-2">
+                <span className="w-20 shrink-0 text-xs uppercase tracking-wide text-gray-500">{etiqueta}</span>
+                {items.map((x, k) => (
+                  <button
+                    key={k}
+                    onClick={() => setTab(x.p)}
+                    className={`px-3 py-1.5 rounded-md text-sm border text-left ${
+                      activa(x.p)
+                        ? 'bg-blue-600 border-blue-500 text-white'
+                        : grupo === 'lab'
+                          ? 'bg-emerald-950/50 border-emerald-700 text-emerald-100 hover:bg-emerald-900/50'
+                          : 'bg-gray-900 border-gray-800 text-gray-300 hover:bg-gray-800'
+                    }`}
+                  >
+                    {x.hecho && <span className="text-green-400 mr-1">✓</span>}
+                    {grupo === 'leccion' ? `${k + 1}. ${x.e}` : x.e}
+                  </button>
+                ))}
+              </div>
+            )
+          })}
         </div>
 
         {tab.tipo === 'leccion' && (
           <article className="max-w-3xl bg-gray-900 border border-gray-800 rounded-lg p-5 md:p-7">
             <h2 className="text-xl font-semibold mb-4">{m.lecciones[tab.i].titulo}</h2>
+            <Lector titulo={m.lecciones[tab.i].titulo} texto={m.lecciones[tab.i].texto} />
             <Texto texto={m.lecciones[tab.i].texto} />
           </article>
         )}
